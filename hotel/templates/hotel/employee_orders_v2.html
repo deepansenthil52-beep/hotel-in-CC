@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Manage Food Orders</h2>
+    <div class="table-responsive shadow-sm border-0 bg-white" style="border-radius: 12px; padding: 20px;">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Guest</th>
+                    <th>Items</th>
+                    <th>Total Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td>
+                        <ul class="list-unstyled mb-0" style="font-size: 0.9rem;">
+                            {% for item in order.items.all %}
+                            <li>{{ item.quantity }} x {{ item.food_item.name }}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                    <td class="fw-bold text-primary">₹{{ order.total_price }}</td>
+                    <td>
+                        <span
+                            class="badge {% if order.status == 'DELIVERED' %}bg-success{% elif order.status == 'CANCELLED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <form action="{% url 'update_order_status' order.id %}" method="post" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <select name="status" class="form-select form-select-sm" style="width: 130px;">
+                                {% for status_val, status_name in order.STATUS_CHOICES %}
+                                <option value="{{ status_val }}" {% if order.status==status_val %}selected{% endif %}>{{
+                                    status_name }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">No orders to manage.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h2 class="display-4 text-primary">Employee Dashboard</h2>
+            <p class="lead">Welcome, {{ user.employee_profile.full_name|default:user.username }} (Employee ID: {{ user.employee_profile.employee_id }})</p>
+        </div>
+        <div class="col-md-4 text-right">
+            <div class="badge badge-info p-3">
+                <h5 class="mb-0">{{ today }}</h5>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-lg mb-5">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Your Assigned Rooms</h4>
+            <span class="badge badge-primary">{{ assigned_bookings.count }} Assigned</span>
+        </div>
+        <div class="card-body">
+            {% if assigned_bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Room #</th>
+                            <th>Guest</th>
+                            <th>Phone</th>
+                            <th>Stay Period</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in assigned_bookings %}
+                        <tr>
+                            <td><strong>{{ booking.room_number }}</strong></td>
+                            <td>{{ booking.user.customerprofile.full_name|default:booking.user.username }}</td>
+                            <td>{{ booking.user.customerprofile.phone_number|default:"N/A" }}</td>
+                            <td>{{ booking.check_in }} - {{ booking.check_out }}</td>
+                            <td>
+                                <span
+                                    class="badge badge-{% if booking.payment_status == 'COMPLETED' %}success{% else %}warning{% endif %}">
+                                    {{ booking.payment_status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-center text-muted py-3">No rooms assigned to you today.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Other Active Rooms</h5>
+        </div>
+        <div class="card-body">
+            {% if other_active %}
+            <ul class="list-unstyled mb-0">
+                {% for booking in other_active %}
+                <li class="mb-2"><i class="fas fa-door-open me-2 text-success"></i>Room {{ booking.room_number }} - {{
+                    booking.user.customerprofile.full_name|default:booking.user.username }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted mb-0">No other active rooms.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- New Cancelled Bookings Section -->
+    <div class="card shadow-sm border-danger">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recently Cancelled</h5>
+        </div>
+        <div class="card-body">
+            {% if cancelled_bookings %}
+            <div class="table-responsive">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>Room</th>
+                            <th>Guest</th>
+                            <th>Reason</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in cancelled_bookings %}
+                        <tr>
+                            <td>{{ booking.room_number }}</td>
+                            <td>{{ booking.user.customerprofile.full_name|default:booking.user.username }}</td>
+                            <td><span class="text-danger small italic">"{{ booking.cancellation_reason|default:'No
+                                    reason provided.' }}"</span></td>
+                            <td><small>{{ booking.created_at|date:"M d, H:i" }}</small></td>
+                            <td>
+                                {% if not booking.is_refunded %}
+                                <a href="{% url 'process_refund' booking.id %}" class="btn btn-sm btn-success"
+                                    onclick="return confirm('Confirm refund of ₹{{ booking.advance_amount }} to {{ booking.user.customerprofile.full_name|default:booking.user.username }}?')">
+                                    Process Refund
+                                </a>
+                                {% else %}
+                                <span class="badge badge-success"><i class="fas fa-check-circle"></i> Refunded</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No cancellations recorded recently.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Notifications</h2>
+        <span class="badge bg-primary">{{ unread_notifications_count }} Unread</span>
+    </div>
+
+    <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+        <div class="list-group list-group-flush">
+            {% for notification in notifications %}
+            <div
+                class="list-group-item p-3 {% if not notification.is_read %}bg-light border-start border-primary border-4{% endif %}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="d-flex align-items-center mb-1">
+                            <span
+                                class="badge {% if notification.note_type == 'ORDER' %}bg-success{% elif notification.note_type == 'MESSAGE' %}bg-info{% else %}bg-secondary{% endif %} me-2">
+                                Notification </span>
+                            <small class="text-muted"> ago</small>
+                        </div>
+                        <p class="mb-2 {% if not notification.is_read %}fw-bold{% endif %}">{{ notification.message }}
+                        </p>
+                        {% if notification.link %}
+                        <a href="{% url 'mark_notification_read' notification.pk %}"
+                            class="btn btn-sm btn-outline-primary">View Details</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="list-group-item text-center py-5">
+                <p class="text-muted mb-0">No notifications yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

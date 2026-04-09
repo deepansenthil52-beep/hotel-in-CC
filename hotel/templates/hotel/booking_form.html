@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <h2 style="text-align: center; margin-bottom: 20px; font-size: 28px;">Reserve Your Stay</h2>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">{{ room.room_type }} - Room {{
+        room.room_number }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="check_in">Check-in Date</label>
+            <input type="date" name="check_in" id="check_in" required min="{{ timezone.now|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group">
+            <label for="check_out">Check-out Date</label>
+            <input type="date" name="check_out" id="check_out" required min="{{ timezone.now|date:'Y-m-d' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="payment_method">Payment Method</label>
+            <select name="payment_method" id="payment_method" required>
+                <option value="ONLINE">Online Payment (Card/NetBanking)</option>
+                <option value="GPAY">Google Pay (GPay)</option>
+                <option value="PHONEPE">PhonePe</option>
+                <option value="OFFLINE">Pay at Hotel (Offline)</option>
+            </select>
+        </div>
+
+        <div style="margin: 30px 0; padding: 20px; background: rgba(212, 175, 55, 0.1); border-radius: 10px;">
+            <p style="display: flex; justify-content: space-between;">
+                <span>Price per night</span>
+                <span id="night_price">₹{{ room.price }}</span>
+            </p>
+            <p style="display: flex; justify-content: space-between; margin-top: 10px;">
+                <span>Total Amount</span>
+                <span id="total_price">₹0</span>
+            </p>
+            <p
+                style="display: flex; justify-content: space-between; font-weight: 700; margin-top: 10px; font-size: 1.1rem; color: var(--primary); border-top: 1px solid rgba(212, 175, 55, 0.3); padding-top: 10px;">
+                <span>Advance to Pay (20%)</span>
+                <span id="advance_price">₹0</span>
+            </p>
+            <p style="display: flex; justify-content: space-between; margin-top: 5px; font-weight: 600;">
+                <span>Balance Amount</span>
+                <span id="balance_price">₹0</span>
+            </p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 10px;">
+                Note: A 20% advance payment is required to confirm your booking.
+            </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">Confirm Booking</button>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+    const checkIn = document.getElementById('check_in');
+    const checkOut = document.getElementById('check_out');
+    const totalPriceEl = document.getElementById('total_price');
+    const advancePriceEl = document.getElementById('advance_price');
+    const balancePriceEl = document.getElementById('balance_price');
+    const pricePerNight = parseFloat("{{ room.price }}");
+
+    function updatePrice() {
+        if (checkIn.value && checkOut.value) {
+            const d1 = new Date(checkIn.value);
+            const d2 = new Date(checkOut.value);
+            const diffTime = d2 - d1;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays > 0) {
+                const total = diffDays * pricePerNight;
+                const advance = total * 0.20;
+                const balance = total - advance;
+                totalPriceEl.innerText = '₹' + total.toFixed(2);
+                advancePriceEl.innerText = '₹' + advance.toFixed(2);
+                balancePriceEl.innerText = '₹' + balance.toFixed(2);
+            } else {
+                totalPriceEl.innerText = '₹0';
+                advancePriceEl.innerText = '₹0';
+                balancePriceEl.innerText = '₹0';
+            }
+        }
+    }
+
+    checkIn.addEventListener('change', updatePrice);
+    checkOut.addEventListener('change', updatePrice);
+</script>
+{% endblock %}
+{% endblock %}

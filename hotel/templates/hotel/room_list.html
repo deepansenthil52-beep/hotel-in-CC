@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container" style="padding: 100px 0;">
+    <h1 style="font-size: 48px; margin-bottom: 20px;">Our Rooms</h1>
+    <p style="color: var(--text-muted); margin-bottom: 50px;">Explore our curated selection of ultra-luxury rooms designed for your comfort.</p>
+    
+    <div class="room-grid">
+        {% for room in rooms %}
+        <div class="card">
+            {% if room.image %}
+                <img src="{{ room.image.url }}" alt="{{ room.room_type }}" class="room-img">
+            {% else %}
+                <div class="room-img" style="background: #222; display: flex; align-items: center; justify-content: center;">No Image</div>
+            {% endif %}
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <h3>{{ room.room_type }}</h3>
+                <span class="badge {% if room.is_available %}badge-available{% else %}badge-full{% endif %}" style="font-size: 10px; padding: 2px 8px; border-radius: 20px;">
+                    {% if room.is_available %}Available{% else %}Full{% endif %}
+                </span>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">{{ room.description|truncatewords:20 }}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 1.2rem; font-weight: 700; color: var(--primary);">₹{{ room.price }}</span>
+                <a href="{% url 'room_detail' room.id %}" class="btn btn-primary" style="padding: 5px 15px;">Book Now</a>
+            </div>
+        </div>
+        {% empty %}
+        <p>No rooms available at the moment.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

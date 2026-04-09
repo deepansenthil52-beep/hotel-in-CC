@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container" style="border-color: var(--primary); box-shadow: 0 0 30px rgba(212, 175, 55, 0.1);">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <i class="fas fa-user-tie fa-3x" style="color: var(--primary); margin-bottom: 15px;"></i>
+        <h2 style="font-size: 28px; letter-spacing: 2px; text-transform: uppercase;">Staff Portal</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Management & Service Login</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">Employee Username</label>
+            <input type="text" name="username" id="id_username" required placeholder="Enter your staff ID/Username">
+        </div>
+        <div class="form-group">
+            <label for="id_password">Security Key / Password</label>
+            <input type="password" name="password" id="id_password" required placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn btn-primary"
+            style="width: 100%; margin-top: 20px; padding: 15px; font-weight: 700;">
+            Authorize & Sign In
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
+        <p style="font-size: 0.8rem; color: var(--text-muted);">
+            Need an employee account? <a href="{% url 'employee_signup' %}"
+                style="color: var(--primary); font-weight: 600;">Register here</a>
+        </p>
+        <p style="margin-top: 10px; font-size: 0.8rem;">
+            <a href="{% url 'login' %}" style="text-decoration: underline;">Return to Guest Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

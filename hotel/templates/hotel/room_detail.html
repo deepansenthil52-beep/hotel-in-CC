@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container" style="padding: 100px 0;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px;">
+        <div class="room-gallery">
+            {% if room.image %}
+                <img src="{{ room.image.url }}" alt="{{ room.room_type }}" style="width: 100%; border-radius: 15px; box-shadow: var(--shadow);">
+            {% else %}
+                <div style="width: 100%; height: 400px; background: #222; border-radius: 15px; display: flex; align-items: center; justify-content: center;">No Image</div>
+            {% endif %}
+        </div>
+        <div class="room-info">
+            <h1 style="font-size: 48px; margin-bottom: 15px;">{{ room.room_type }}</h1>
+            <p style="color: var(--primary); font-size: 24px; font-weight: 700; margin-bottom: 30px;">₹{{ room.price }} / Night</p>
+            
+            <div style="margin-bottom: 40px;">
+                <h3 style="margin-bottom: 10px;">Description</h3>
+                <p style="color: var(--text-muted);">{{ room.description|default:"Experience the peak of luxury in our refined rooms, featuring high-end amenities and stunning views." }}</p>
+            </div>
+
+            <div style="display: flex; gap: 20px; margin-bottom: 40px;">
+                <div class="amenity" style="text-align: center;">
+                    <div style="font-size: 24px;">🛏️</div>
+                    <span style="font-size: 12px; color: var(--text-muted);">{{ room.capacity }} Guests</span>
+                </div>
+                <!-- Add more amenities if needed -->
+            </div>
+
+            {% if room.is_available %}
+                <a href="{% url 'book_room' room.id %}" class="btn btn-primary" style="width: 100%; text-align: center; padding: 15px;">Book This Room</a>
+            {% else %}
+                <button class="btn btn-outline" style="width: 100%; cursor: not-allowed;" disabled>Currently Unavailable</button>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

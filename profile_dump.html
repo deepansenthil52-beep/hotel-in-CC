@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Luxe - Experience Grandeur</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .msg-bubble {
+            padding: 1rem;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            max-width: 75%;
+        }
+
+        .msg-sent {
+            background-color: var(--primary);
+            color: white;
+            border-radius: 15px 15px 0 15px;
+        }
+
+        .msg-received {
+            background-color: white;
+            color: var(--text);
+            border-radius: 15px 15px 15px 0;
+        }
+
+        .msg-ai {
+            background-color: #f0f7ff;
+            border-left: 4px solid #007bff;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+    </style>
+    
+</head>
+
+<body>
+    <nav>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <a href="/" class="logo">HOTEL LUXE</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/profile/">My Profile</a>
+                <a href="/rooms/">Rooms</a>
+                <a href="/menu/">Dining</a>
+                
+                
+                <a href="/dashboard/">Dashboard</a>
+                <a href="/chat/">Support Chat</a>
+                <a href="/my-orders/">My Orders</a>
+                
+                <form action="/logout/" method="post" style="display:inline;">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="76Susyd5HudaxzyWg4URlrf6Yxq6aT9OtIjI602fajFXp0e6C4WNACrWwyLjQLwj">
+                    <button type="submit"
+                        style="background:none; border:none; padding:0; color:inherit; font:inherit; cursor:pointer; transition: var(--transition);">Logout</button>
+                </form>
+                
+            </div>
+        </div>
+    </nav>
+
+    
+
+    <main>
+        
+<section class="container" style="padding: 100px 0;">
+    <div
+        style="max-width: 800px; margin: 0 auto; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);">
+        <div style="padding: 50px; background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.1), transparent);">
+            <div style="display: flex; gap: 40px; align-items: center; flex-wrap: wrap;">
+                <div
+                    style="width: 180px; height: 180px; border-radius: 50%; overflow: hidden; border: 4px solid var(--primary); background: #222; flex-shrink: 0;">
+                    
+                    <div
+                        style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 4rem; color: #444;">
+                        T
+                    </div>
+                    
+                </div>
+                <div style="flex: 1; min-width: 300px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h1 style="font-size: 3rem; margin-bottom: 5px;">{{ user.get_full_name|default:user.username
+                                }}</h1>
+                            <p style="color: var(--primary); font-weight: 600; font-size: 1.1rem; margin-bottom: 20px;">
+                                
+                                Valued Guest
+                                
+                            </p>
+                        </div>
+                        <span class="badge"
+                            style="background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem;">
+                            Guest
+                        </span>
+                    </div>
+
+                    <p style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6; margin-bottom: 30px;">
+                        I love hotels!
+                    </p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                        <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px;">
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px;">Email Address
+                            </p>
+                            <p style="font-weight: 600;">guest@example.com</p>
+                        </div>
+                        
+                        <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 15px;">
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px;">Phone Number</p>
+                            <p style="font-weight: 600;">1234567890</p>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 40px; border-top: 1px solid rgba(255,255,255,0.05);">
+            
+            <h2 style="margin-bottom: 30px;">Member Actions</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px;">
+                <a href="/dashboard/" class="btn btn-outline" style="text-align: center;">My Bookings</a>
+                <a href="/my-orders/" class="btn btn-outline" style="text-align: center;">Order History</a>
+                <a href="/chat/" class="btn btn-outline" style="text-align: center;">Support Chat</a>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Hotel Luxe. All rights reserved.</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">
+                Designed for Ultimate Comfort & Luxury |
+                <a href="/employee/signup/" style="text-decoration: underline;">Join as Employee</a>
+            </p>
+        </div>
+    </footer>
+
+    
+    <script>
+        // Auto-hide messages
+        setTimeout(() => {
+            const messages = document.querySelector('.messages');
+            if (messages) {
+                messages.style.transition = 'opacity 1s ease';
+                messages.style.opacity = '0';
+                setTimeout(() => messages.remove(), 1000);
+            }
+        }, 3000);
+    </script>
+</body>
+
+</html>

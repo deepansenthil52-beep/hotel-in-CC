@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container" style="padding: 100px 0;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 50px;">
+        <h1 style="font-size: 48px;">My Bookings</h1>
+        <div style="text-align: right;">
+            <p style="font-size: 1.2rem; font-weight: 600;">{{ user.customerprofile.full_name|default:user.username }}
+            </p>
+            <p style="color: var(--text-muted);">{{ user.customerprofile.phone_number }}</p>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        {% for booking in bookings %}
+        <div class="card"
+            style="margin-bottom: 30px; display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 30px; align-items: center;">
+            <div class="booking-room">
+                <h3 style="color: var(--primary);">{{ booking.room.room_type }}</h3>
+                <p style="font-size: 0.9rem;">Room {{ booking.room_number }}</p>
+            </div>
+            <div class="booking-dates" style="display: flex; justify-content: space-around; text-align: center;">
+                <div>
+                    <label style="display: block; font-size: 0.8rem; color: var(--text-muted);">Check-in</label>
+                    <p style="font-weight: 600;">{{ booking.check_in }}</p>
+                </div>
+                <div style="display: flex; align-items: center; color: var(--primary);">→</div>
+                <div>
+                    <label style="display: block; font-size: 0.8rem; color: var(--text-muted);">Check-out</label>
+                    <p style="font-weight: 600;">{{ booking.check_out }}</p>
+                </div>
+            </div>
+            <div class="booking-status" style="text-align: right;">
+                <p style="font-size: 1.2rem; font-weight: 700; margin-bottom: 5px;">Total: ₹{{ booking.total_price }}
+                </p>
+                <p style="font-size: 0.9rem; color: var(--primary); margin-bottom: 5px;">
+                    Advance: ₹{{ booking.advance_amount }} ({{ booking.get_payment_method_display }})
+                </p>
+                <p style="font-size: 0.9rem; font-weight: 600; margin-bottom: 5px;">
+                    Balance: ₹{{ booking.balance_amount }}
+                </p>
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <span
+                        class="badge {% if booking.is_advance_paid %}badge-completed{% else %}badge-pending{% endif %}">
+                        Advance: {% if booking.is_advance_paid %}Paid{% else %}Unpaid{% endif %}
+                    </span>
+                    <span
+                        class="badge {% if booking.payment_status == 'COMPLETED' %}badge-completed{% elif booking.payment_status == 'PENDING' %}badge-pending{% else %}badge-cancelled{% endif %}">
+                        Status: {{ booking.payment_status }}
+                    </span>
+                </div>
+                {% if not booking.is_advance_paid %}
+                <a href="{% url 'confirm_advance_payment' booking.id %}" class="btn btn-primary"
+                    style="font-size: 0.8rem; padding: 5px 15px;">
+                    Pay Advance Now
+                </a>
+                {% endif %}
+
+                {% if booking.payment_status != 'CANCELLED' %}
+                <form action="{% url 'cancel_booking' booking.id %}" method="post"
+                    style="margin-top: 15px; background: rgba(220, 53, 69, 0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(220, 53, 69, 0.1);">
+                    {% csrf_token %}
+                    <label
+                        style="display: block; font-size: 0.8rem; color: #dc3545; margin-bottom: 5px; font-weight: 600;">Reason
+                        for Cancellation:</label>
+                    <textarea name="cancellation_reason" class="form-control" rows="2"
+                        placeholder="Please let us know why you are cancelling..." required
+                        style="font-size: 0.85rem; margin-bottom: 10px; border-color: rgba(220, 53, 69, 0.2); background: white;"></textarea>
+                    <button type="submit" class="btn btn-danger w-100"
+                        style="font-size: 0.85rem; padding: 8px; background: #dc3545; border: none; color: white;"
+                        onclick="return confirm('Are you sure you want to cancel this booking?')">
+                        Confirm Cancellation
+                    </button>
+                </form>
+                {% else %}
+                <div
+                    style="margin-top: 15px; padding: 10px; background: rgba(108, 117, 125, 0.1); border-radius: 10px; text-align: left;">
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 600;">
+                        Cancellation Reason:</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 50px; background: var(--glass); border-radius: 15px;">
+            <h3>No bookings found.</h3>
+            <p style="color: var(--text-muted); margin-top: 10px;">Plan your next stay with us!</p>
+            <a href="{% url 'room_list' %}" class="btn btn-primary" style="margin-top: 20px;">Browse Rooms</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

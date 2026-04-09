@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="container" style="padding: 100px 0;">
+    <h1 style="font-size: 48px; margin-bottom: 20px;">Dining Menu</h1>
+    <p style="color: var(--text-muted); margin-bottom: 50px;">Savor our exquisite culinary selections, prepared by
+        world-class chefs.</p>
+
+    <div class="room-grid"> <!-- Reusing room-grid for consistency -->
+        {% for item in food_items %}
+        <div class="card">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.name }}" class="room-img">
+            {% else %}
+            <div class="room-img"
+                style="background: #222; display: flex; align-items: center; justify-content: center;">No Image</div>
+            {% endif %}
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                <div>
+                    <h3>{{ item.name }}</h3>
+                    <p style="font-size: 0.8rem; color: var(--primary);">{{ item.get_category_display }}</p>
+                </div>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 1.2rem; font-weight: 700; color: var(--primary);">₹{{ item.price }}</span>
+                {% if item.is_available %}
+                <span class="badge badge-available"
+                    style="font-size: 10px; padding: 2px 8px; border-radius: 20px;">Available</span>
+                {% else %}
+                <span class="badge badge-full" style="font-size: 10px; padding: 2px 8px; border-radius: 20px;">Out of
+                    Stock</span>
+                {% endif %}
+            </div>
+
+            <div style="margin-top: 20px;">
+                {% if user.is_authenticated and not user.employee_profile %}
+                {% if item.is_available %}
+                <form action="{% url 'place_order' %}" method="post"
+                    style="display: flex; gap: 10px; align-items: center;">
+                    {% csrf_token %}
+                    <input type="hidden" name="food_item_id" value="{{ item.id }}">
+                    <label for="quantity-{{ item.id }}"
+                        style="font-size: 0.8rem; color: var(--text-muted);">Qty:</label>
+                    <input type="number" name="quantity" id="quantity-{{ item.id }}" value="1" min="1"
+                        style="width: 50px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 5px; padding: 2px 5px;">
+                    <button type="submit" class="btn btn-primary"
+                        style="padding: 5px 15px; font-size: 0.8rem; border-radius: 5px;">Order Now</button>
+                </form>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p>Our kitchen is currently preparing something special. Check back soon!</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
