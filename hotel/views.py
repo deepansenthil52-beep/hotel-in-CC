@@ -11,9 +11,7 @@ from django.contrib import messages
 from django.http import JsonResponse
 from datetime import datetime
 
-# In-memory storage for chat messages (cleared on server restart)
-# key: guest_user_id, value: list of message dictionaries
-CHAT_STORAGE = {}
+
 
 def home(request):
     rooms = Room.objects.filter(is_available=True)[:3]
@@ -221,23 +219,24 @@ def chat_room(request):
         messages.error(request, "No staff available at the moment.")
         return redirect('dashboard')
 
-    # Ensure storage exists for this user
-    user_id = request.user.id
-    if user_id not in CHAT_STORAGE:
-        CHAT_STORAGE[user_id] = []
+    # Get or create AI user
+    ai_bot_user, _ = User.objects.get_or_create(
+        username='HotelAssistant',
+        defaults={'first_name': 'AI', 'last_name': 'Assistant'}
+    )
 
     if request.method == 'POST':
         message_text = request.POST.get('message')
         if message_text:
-            # Store guest message in memory
-            CHAT_STORAGE[user_id].append({
-                'sender': request.user,
-                'message': message_text,
-                'is_ai': False,
-                'created_at': timezone.now()
-            })
+            # Store guest message in database
+            ChatMessage.objects.create(
+                sender=request.user,
+                receiver=staff_user,
+                message=message_text,
+                is_ai=False
+            )
             
-            # Create notification for staff (this persists in DB as it is a status alert)
+            # Create notification for staff
             Notification.objects.create(
                 note_type='MESSAGE',
                 message=f"New message from {request.user.username}: {message_text[:50]}...",
@@ -247,23 +246,20 @@ def chat_room(request):
             # Generate AI Response
             ai_reply = generate_ai_response(message_text)
             
-            # Use a dummy user or just a name for AI
-            ai_bot_user, _ = User.objects.get_or_create(
-                username='HotelAssistant',
-                defaults={'first_name': 'AI', 'last_name': 'Assistant'}
+            # Store AI message in database
+            ChatMessage.objects.create(
+                sender=ai_bot_user,
+                receiver=request.user,
+                message=ai_reply,
+                is_ai=True
             )
-            
-            # Store AI message in memory
-            CHAT_STORAGE[user_id].append({
-                'sender': ai_bot_user,
-                'message': ai_reply,
-                'is_ai': True,
-                'created_at': timezone.now()
-            })
             
             return redirect('chat_room')
 
-    messages_list = CHAT_STORAGE.get(user_id, [])
+    # Fetch messages between this user and staff/AI
+    messages_list = ChatMessage.objects.filter(
+        models.Q(sender=request.user) | models.Q(receiver=request.user)
+    ).order_by('created_at')
 
     return render(request, 'hotel/chat.html', {
         'messages_list': messages_list,
@@ -275,8 +271,9 @@ def employee_chat_list(request):
     if not hasattr(request.user, 'employee_profile'):
         return redirect('dashboard')
     
-    # Get users who have active transient chats
-    user_ids = CHAT_STORAGE.keys()
+    # Get users who have exchanged messages
+    # We find all unique senders who are not staff or AI
+    user_ids = ChatMessage.objects.exclude(sender__username='HotelAssistant').exclude(sender__employee_profile__isnull=False).values_list('sender_id', flat=True).distinct()
     users = User.objects.filter(id__in=user_ids)
     return render(request, 'hotel/employee_chat_list.html', {'users': users})
 
@@ -287,22 +284,22 @@ def employee_chat_detail(request, user_id):
     
     chat_user = get_object_or_404(User, id=user_id)
     
-    if user_id not in CHAT_STORAGE:
-        CHAT_STORAGE[user_id] = []
-
     if request.method == 'POST':
         message_text = request.POST.get('message')
         if message_text:
-            # Store employee message in memory
-            CHAT_STORAGE[user_id].append({
-                'sender': request.user,
-                'message': message_text,
-                'is_ai': False,
-                'created_at': timezone.now()
-            })
+            # Store employee message in database
+            ChatMessage.objects.create(
+                sender=request.user,
+                receiver=chat_user,
+                message=message_text,
+                is_ai=False
+            )
             return redirect('employee_chat_detail', user_id=user_id)
 
-    messages_list = CHAT_STORAGE.get(user_id, [])
+    # Fetch messages between this user and staff/AI
+    messages_list = ChatMessage.objects.filter(
+        models.Q(sender=chat_user) | models.Q(receiver=chat_user)
+    ).order_by('created_at')
 
     return render(request, 'hotel/employee_chat_detail.html', {
         'messages_list': messages_list,
@@ -316,9 +313,18 @@ def place_order(request):
         quantity = int(request.POST.get('quantity', 1))
         food_item = get_object_or_404(FoodItem, id=food_item_id)
         
+        # Try to find an active booking for this user
+        today = timezone.now().date()
+        booking = Booking.objects.filter(
+            user=request.user, 
+            check_in__lte=today, 
+            check_out__gte=today
+        ).exclude(payment_status='CANCELLED').first()
+
         # Create a new order
         order = FoodOrder.objects.create(
             user=request.user,
+            booking=booking,
             total_price=food_item.price * quantity
         )
         OrderItem.objects.create(

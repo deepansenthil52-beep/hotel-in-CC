@@ -3,8 +3,7 @@
 {% block content %}
 <div class="form-container">
     <h2 style="text-align: center; margin-bottom: 20px; font-size: 28px;">Reserve Your Stay</h2>
-    <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">{{ room.room_type }} - Room {{
-        room.room_number }}</p>
+    <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">{{ room.room_type }} - Room {{ room.room_number }}</p>
 
     <form method="post">
         {% csrf_token %}

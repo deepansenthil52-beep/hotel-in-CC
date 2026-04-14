@@ -1,1 +1,115 @@
-order.status == status_val
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="padding-top: 60px; padding-bottom: 60px;">
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="logo" style="font-size: 3.5rem; margin-bottom: 15px;">Manage Orders</h1>
+            <p class="text-muted lead" style="max-width: 600px; margin: 0 auto;">Review Guest food requests and keep them updated on their meal delivery status.</p>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden; background: rgba(10, 10, 10, 0.4); border: 1px solid var(--glass-border); border-radius: 24px;">
+        <div class="card-header" style="background: rgba(255, 255, 255, 0.02); padding: 30px; border-bottom: 1px solid var(--glass-border);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h4 style="margin: 0; display: flex; align-items: center; gap: 15px; font-weight: 600;">
+                    <i class="fas fa-burger text-primary"></i> 
+                    Active Food Orders
+                </h4>
+                <span style="font-size: 0.9rem; color: var(--text-muted);">
+                    Total: <strong>{{ orders.count }}</strong> orders
+                </span>
+            </div>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 900px;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <th style="padding: 25px 30px; text-align: left; background: rgba(255,255,255,0.03); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;">Order ID</th>
+                        <th style="padding: 25px 30px; text-align: left; background: rgba(255,255,255,0.03); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;">Customer & Location</th>
+                        <th style="padding: 25px 30px; text-align: left; background: rgba(255,255,255,0.03); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;">Items & Total</th>
+                        <th style="padding: 25px 30px; text-align: left; background: rgba(255,255,255,0.03); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;">Current Status</th>
+                        <th style="padding: 25px 30px; text-align: left; background: rgba(255,255,255,0.03); color: var(--text-muted); text-transform: uppercase; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;">Quick Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr style="border-bottom: 1px solid var(--glass-border); transition: var(--transition);" onmouseover="this.style.background='rgba(255,175,55,0.03)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding: 30px; font-weight: 700; color: var(--primary); font-size: 1.1rem;">#{{ order.id }}</td>
+                        <td style="padding: 30px;">
+                            <div style="display: flex; flex-direction: column; gap: 6px;">
+                                <span style="font-weight: 600; font-size: 1.05rem;">{{ order.user.customerprofile.full_name|default:order.user.username }}</span>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    {% if order.booking %}
+                                    <span style="font-size: 0.85rem; background: rgba(212, 175, 55, 0.1); color: var(--primary); padding: 2px 10px; border-radius: 4px; border: 1px solid rgba(212, 175, 55, 0.2);">
+                                        <i class="fas fa-door-closed me-1"></i> Room {{ order.booking.room_number }}
+                                    </span>
+                                    {% else %}
+                                    <span style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">No active booking</span>
+                                    {% endif %}
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">
+                                        <i class="far fa-clock me-1"></i> {{ order.created_at|date:"H:i" }}
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 30px;">
+                            <div style="margin-bottom: 8px;">
+                                {% for item in order.items.all %}
+                                <div style="font-size: 0.95rem; margin-bottom: 4px; display: flex; align-items: center; gap: 10px;">
+                                    <span style="font-weight: 700; color: var(--text-muted);">{{ item.quantity }}x</span>
+                                    <span>{{ item.food_item.name }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div style="font-weight: 700; color: var(--primary); font-size: 1.1rem;">₹{{ order.total_price }}</div>
+                        </td>
+                        <td style="padding: 30px;">
+                            {% if order.status == 'PENDING' %}
+                            <span class="badge badge-pending" style="padding: 6px 15px; letter-spacing: 1px;">PENDING</span>
+                            {% elif order.status == 'PREPARING' %}
+                            <span class="badge" style="background: rgba(0, 123, 255, 0.15); color: #007bff; border: 1px solid rgba(0, 123, 255, 0.3); padding: 6px 15px; letter-spacing: 1px;">PREPARING</span>
+                            {% elif order.status == 'OUT_FOR_DELIVERY' %}
+                            <span class="badge" style="background: rgba(23, 162, 184, 0.15); color: #17a2b8; border: 1px solid rgba(23, 162, 184, 0.3); padding: 6px 15px; letter-spacing: 1px;">OUT FOR DELIVERY</span>
+                            {% elif order.status == 'DELIVERED' %}
+                            <span class="badge badge-completed" style="padding: 6px 15px; letter-spacing: 1px;">DELIVERED</span>
+                            {% elif order.status == 'CANCELLED' %}
+                            <span class="badge badge-cancelled" style="padding: 6px 15px; letter-spacing: 1px;">CANCELLED</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 30px;">
+                            <form action="{% url 'update_order_status' order.id %}" method="post" style="display: flex; align-items: center; gap: 12px;">
+                                {% csrf_token %}
+                                <div class="form-group" style="margin: 0; min-width: 160px;">
+                                    <select name="status" style="padding: 10px 15px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text); font-size: 0.9rem;">
+                                        <option value="PENDING" {% if order.status == 'PENDING' %}selected{% endif %}>Pending</option>
+                                        <option value="PREPARING" {% if order.status == 'PREPARING' %}selected{% endif %}>Preparing</option>
+                                        <option value="OUT_FOR_DELIVERY" {% if order.status == 'OUT_FOR_DELIVERY' %}selected{% endif %}>Out for Delivery</option>
+                                        <option value="DELIVERED" {% if order.status == 'DELIVERED' %}selected{% endif %}>Delivered</option>
+                                        <option value="CANCELLED" {% if order.status == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.8rem; border-radius: 8px;">
+                                    Update
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="padding: 120px 30px; text-align: center;">
+                            <div style="opacity: 0.2; margin-bottom: 30px;">
+                                <i class="fas fa-utensils" style="font-size: 6rem;"></i>
+                            </div>
+                            <h3 style="font-weight: 600; color: var(--text-muted); font-size: 2rem;">No Active Orders</h3>
+                            <p class="text-muted">Fresh orders from guests will appear here automatically.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
